@@ -420,6 +420,15 @@ bool list_is_in_by_pid(list_t *l, int pid){
    * USE the comparePID()
    * 
    * Look at list_is_in_by_size()
+   */
+  node_t *current = l->head;
+  while (current != NULL) {
+    if (comparePid(pid, current->blk)) {
+      return true;
+    }
+    current = current->next;
+  }
+  return false; 
 }
 
 /* Returns the index at which the given block of Size or greater appears. */
