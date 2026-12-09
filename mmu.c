@@ -108,6 +108,22 @@ void deallocate_memory(list_t * alloclist, list_t * freelist, int pid, int polic
     * 3. set the blk.pid back to 0
     * 4. add the blk back to the FREE_LIST based on policy.
     */
+  int index = list_get_index_of_by_Pid(alloclist, pid);
+  if (index == -1) {
+    printf("Error: Can't locate Memory Used by PID: %d\n", pid);
+    return;
+  }
+
+  block_t *blk = list_remove_at_index(alloclist, index);
+  blk->pid = 0;
+
+  if (policy == 1) {
+    list_add_to_back(freelist, blk);
+  } else if (policy == 2) {
+    list_add_ascending_by_blocksize(freelist, blk);
+  } else if (policy == 3) {
+    list_add_descending_by_blocksize(freelist, blk);
+  }
 }
 
 list_t* coalese_memory(list_t * list){
