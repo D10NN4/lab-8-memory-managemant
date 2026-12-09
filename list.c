@@ -215,6 +215,25 @@ void list_coalese_nodes(list_t *l){
    * 
    * USE the compareSize()
    */
+  if (l == NULL || l->head == NULL || l->head->next == NULL) {
+    return;
+  }
+
+  node_t *prev = l->head;
+  node_t *current = l->head->next;
+
+  while (current != NULL) {
+    if (prev->blk->end + 1 == current->blk->start) {
+      prev->blk->end = current->blk->end;
+      prev->next = current->next;
+      free(current->blk);
+      node_free(current);
+      current = prev->next;
+    } else {
+      prev = current;
+      current = current->next;
+    }
+  }
 }
 
 block_t* list_remove_from_back(list_t *l){
