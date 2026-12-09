@@ -22,6 +22,17 @@ node_t *node_alloc(block_t *blk) {
 }
 
 void list_free(list_t *l){
+  if (l == NULL) return;
+  node_t *current = l->head;
+  node_t *next;
+  while (current != NULL) {
+    next = current->next;
+    if (current->blk != NULL) {
+      free(current->blk);
+    }
+    node_free(current);
+    current = next;
+  }
   free(l);
   return;
 }
@@ -79,23 +90,24 @@ void list_add_to_front(list_t *l, block_t *blk){
 }
 
 void list_add_at_index(list_t *l, block_t *blk, int index){
-  int i = 0;
-  
-  node_t *newNode = node_alloc(blk);
-  node_t *current = l->head;
+  if (l == NULL || index < 0) return;
 
-  if(index == 0){
-    newNode->next = l->head->next;
+  node_t *newNode = node_alloc(blk);
+
+  if (index == 0 || l->head == NULL) {
+    newNode->next = l->head;
     l->head = newNode;
+    return;
   }
-  else if(index > 0){
-    while(i < index && current->next != NULL){
-      current = current->next;
-      i++;
-    }
+
+  int i = 0;
+  node_t *current = l->head;
+  while (i < index - 1 && current->next != NULL) {
+    current = current->next;
+    i++;
+  }
   newNode->next = current->next;
   current->next = newNode;
-  }
 }
 
 void list_add_ascending_by_address(list_t *l, block_t *newblk){
@@ -237,24 +249,24 @@ void list_coalese_nodes(list_t *l){
 }
 
 block_t* list_remove_from_back(list_t *l){
+  if (l == NULL || l->head == NULL) {
+    return NULL;
+  }
+
   block_t *value = NULL;
   node_t *current = l->head;
 
-  if(l->head != NULL){
-    
-    if(current->next == NULL) { // one node
-         l->head->next = NULL;
-         value = current->blk;
-         node_free(current);
+  if (current->next == NULL) { // Only one node
+    value = current->blk;
+    l->head = NULL;
+    node_free(current);
+  } else {
+    while (current->next->next != NULL) {
+      current = current->next;
     }
-    else {
-         while (current->next->next != NULL){
-            current = current->next;
-         }
-         value = current->blk;
-         node_free(current->next);
-         current->next = NULL;
-    }
+    value = current->next->blk;
+    node_free(current->next);
+    current->next = NULL;
   }
   return value;
 }

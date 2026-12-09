@@ -65,7 +65,7 @@ void allocate_memory(list_t * freelist, list_t * alloclist, int pid, int blocksi
     */
   int index = list_get_index_of_by_Size(freelist, blocksize);
   if (index == -1) {
-    printf("Error: Memory Allocation %d blocks\n", blocksize);
+    printf("Error: Not Enough Memory\n");
     return;
   }
 
