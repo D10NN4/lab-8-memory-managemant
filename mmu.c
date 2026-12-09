@@ -63,6 +63,34 @@ void allocate_memory(list_t * freelist, list_t * alloclist, int pid, int blocksi
     *     d. set the fragment->end = original blk.end before you changed it in #4
     *     e. add the fragment to the FREE_LIST based on policy
     */
+  int index = list_get_index_of_by_Size(freelist, blocksize);
+  if (index == -1) {
+    printf("Error: Memory Allocation %d blocks\n", blocksize);
+    return;
+  }
+
+  block_t *blk = list_remove_at_index(freelist, index);
+  int original_end = blk->end;
+
+  blk->pid = pid;
+  blk->end = blk->start + blocksize - 1;
+  list_add_ascending_by_address(alloclist, blk);
+
+  // Handle leftover fragment only if remaining space > 0
+  if (blk->end < original_end) {
+    block_t *fragment = (block_t *)malloc(sizeof(block_t));
+    fragment->pid = 0;
+    fragment->start = blk->end + 1;
+    fragment->end = original_end;
+
+    if (policy == 1) {
+      list_add_to_back(freelist, fragment);
+    } else if (policy == 2) {
+      list_add_ascending_by_blocksize(freelist, fragment);
+    } else if (policy == 3) {
+      list_add_descending_by_blocksize(freelist, fragment);
+    }
+  }
 }
 
 void deallocate_memory(list_t * alloclist, list_t * freelist, int pid, int policy) { 
