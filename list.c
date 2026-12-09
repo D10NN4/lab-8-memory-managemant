@@ -137,6 +137,20 @@ void list_add_ascending_by_blocksize(list_t *l, block_t *newblk){
    * 
    *    USE the compareSize()
    */
+  node_t *newNode = node_alloc(newblk);
+  int new_size = newblk->end - newblk->start + 1;
+
+  if (l->head == NULL || new_size < (l->head->blk->end - l->head->blk->start + 1)) {
+    newNode->next = l->head;
+    l->head = newNode;
+  } else {
+    node_t *current = l->head;
+    while (current->next != NULL && new_size >= (current->next->blk->end - current->next->blk->start + 1)) {
+      current = current->next;
+    }
+    newNode->next = current->next;
+    current->next = newNode;
+  }
 }
 
 void list_add_descending_by_blocksize(list_t *l, block_t *blk){
